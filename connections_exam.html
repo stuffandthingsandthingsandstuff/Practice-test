@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connections Exam Practice</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Georgia', serif; background: #f5f0e8; min-height: 100vh; padding: 2rem 1rem; color: #1a1a1a; }
+  h1 { text-align: center; font-size: 1.5rem; font-weight: normal; letter-spacing: 0.05em; color: #3a3230; margin-bottom: 0.25rem; }
+  .subtitle { text-align: center; font-size: 0.75rem; color: #7a6f65; margin-bottom: 2rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .round-info { text-align: center; font-size: 0.85rem; color: #7a6f65; margin-bottom: 1.5rem; }
+  .section-label { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: #7a6f65; margin-bottom: 0.6rem; font-family: 'Helvetica Neue', sans-serif; }
+  .boxes-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 0.75rem; }
+  .box { background: #fff; border: 1px solid #d4cdc4; border-radius: 6px; padding: 0.5rem; }
+  .box.top-box { border-top: 3px solid #8b6f5e; }
+  .box.bot-box { border-top: 3px solid #4a6b5e; }
+  .box-title { font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: #9a8f85; font-family: 'Helvetica Neue', sans-serif; margin-bottom: 5px; text-align: center; }
+  .term-btn {
+    display: block; width: 100%; text-align: center;
+    background: transparent; border: 1px solid #d4cdc4;
+    border-radius: 4px; padding: 5px 3px; font-size: 0.72rem;
+    font-family: 'Georgia', serif; color: #2a2420; cursor: pointer;
+    margin-bottom: 4px; transition: all 0.12s; line-height: 1.3;
+  }
+  .term-btn:last-child { margin-bottom: 0; }
+  .term-btn:hover:not(:disabled):not(.used) { background: #f0ebe3; border-color: #a09080; }
+  .term-btn.selected-top { background: #f5ede6; border-color: #8b6f5e; color: #5a3f30; font-weight: bold; }
+  .term-btn.selected-bot { background: #e6f0ec; border-color: #4a6b5e; color: #2a4a3e; font-weight: bold; }
+  .term-btn.used { opacity: 0.3; cursor: not-allowed; text-decoration: line-through; }
+  .term-btn:disabled { cursor: not-allowed; }
+  .divider { text-align: center; font-size: 0.68rem; color: #9a8f85; margin: 0.2rem 0 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .selection-bar {
+    background: #fff; border: 1px solid #d4cdc4; border-radius: 6px;
+    padding: 0.65rem 1rem; margin-bottom: 0.75rem;
+    display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; min-height: 48px;
+  }
+  .sel-pill { display: inline-block; padding: 3px 12px; border-radius: 99px; font-size: 0.8rem; font-family: 'Georgia', serif; }
+  .sel-pill.top { background: #f5ede6; color: #5a3f30; border: 1px solid #c4a090; }
+  .sel-pill.bot { background: #e6f0ec; color: #2a4a3e; border: 1px solid #90b0a0; }
+  .sel-connector { color: #9a8f85; font-size: 0.85rem; }
+  .sel-hint { color: #9a8f85; font-size: 0.82rem; font-style: italic; }
+  textarea {
+    width: 100%; min-height: 90px; font-family: 'Georgia', serif; font-size: 0.88rem;
+    color: #1a1a1a; background: #fff; border: 1px solid #d4cdc4; border-radius: 6px;
+    padding: 9px 11px; resize: vertical; line-height: 1.6;
+  }
+  textarea:focus { outline: none; border-color: #8b6f5e; }
+  .write-label { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: #7a6f65; font-family: 'Helvetica Neue', sans-serif; margin-bottom: 5px; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .btn {
+    padding: 7px 18px; font-size: 0.83rem; font-family: 'Georgia', serif;
+    border: 1px solid #b0a090; border-radius: 4px; background: #fff;
+    color: #3a2e28; cursor: pointer; transition: all 0.12s;
+  }
+  .btn:hover:not(:disabled) { background: #f0ebe3; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn.primary { background: #8b6f5e; color: #fff; border-color: #8b6f5e; }
+  .btn.primary:hover:not(:disabled) { background: #7a5e4e; }
+  .feedback-box { margin-top: 0.9rem; padding: 0.9rem 1.1rem; border-radius: 6px; font-size: 0.85rem; line-height: 1.7; }
+  .feedback-box.submitted { background: #e8f0e6; border-left: 4px solid #4a7a3e; color: #1a3a18; }
+  .model-ans { margin-top: 8px; padding: 9px 11px; background: rgba(255,255,255,0.65); border-radius: 4px; font-size: 0.8rem; color: #3a3028; line-height: 1.75; }
+  .model-ans strong { font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; display: block; margin-bottom: 3px; color: #7a6f65; }
+  .progress-dots { display: flex; justify-content: center; gap: 5px; margin-bottom: 1.25rem; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #d4cdc4; }
+  .dot.done { background: #8b6f5e; }
+  .dot.current { background: #4a6b5e; }
+  .conn-dots { display: flex; justify-content: center; gap: 4px; margin-bottom: 0.75rem; }
+  .cdot { width: 6px; height: 6px; border-radius: 50%; background: #d4cdc4; }
+  .cdot.done { background: #4a6b5e; }
+  .score-card { text-align: center; padding: 3rem 1rem; background: #fff; border-radius: 8px; border: 1px solid #d4cdc4; }
+  .score-big { font-size: 4rem; font-weight: normal; color: #3a2e28; line-height: 1; }
+  .score-sub { font-size: 0.85rem; color: #7a6f65; margin-top: 0.5rem; letter-spacing: 0.05em; }
+  @media (max-width: 580px) { .boxes-grid { grid-template-columns: repeat(3, 1fr); } }
+</style>
+</head>
+<body>
+<h1>Term Connections</h1>
+<p class="subtitle">Third Form History · Exam Practice</p>
+<div id="app"></div>
+<script>
+// All terms to know
+const ALL_TERMS = [
+  "Analects","Five Key Relationships","Dao","Dao De Jing","Filial Piety","Yin & Yang","Buddha",
+  "Warring States Period","Mandate of Heaven","Four Noble Truths","Daoism","Kshatriyas","Vaisyas",
+  "Sudras","Pariahs","Confucianism","Varna","Dharma","Samsara","Karma","Buddhism","Legalism",
+  "Vedas","Phalanx","Pyrrhic victory","Paterfamilias","Upanishads","Brahman","Brahmin","Han Dynasty",
+  "Wu wei","Hinduism","Sanskrit","Nirvana","Moksha","Islam","Qu'ran","Axial Age","Mecca","Ka'bah",
+  "Diaspora","Medina","Hajj","Shia","Sunni","Umma","Dar-al-Islam","Hegira","Syncretism","Jihad",
+  "Caliph","Confucius","Laozi","Siddhartha Gautama","Ashoka","Han Feizi","Qin Shi Huangdi",
+  "Caesar Augustus","Constantine","Xiongnu","Shang Yang","Socrates","Muhammad","Charlemagne",
+  "Vandals","Franks","Ostrogoths","Visigoths","Vikings","Erik the Red","Bjarni Herjolffson",
+  "Ali","Jesus of Nazareth","Saul/Paul","Battle of Cannae","476 CE","1453 CE","Hejira","Philip II",
+  "Alexander the Great","Four Passing Sights"
+];
+
+// Model answers keyed as "TermA|TermB" (order doesn't matter — lookup tries both)
+const MODEL_ANSWERS = {
+  "Confucius|Analects": "Confucius (551–479 BCE) was a Chinese philosopher whose ethical teachings became Confucianism. The Analects is the collection of his sayings compiled by students after his death. Connection: The Analects is our primary source for Confucius's thought — it records his teachings on virtue, relationships, and good governance. Without it, we would know almost nothing about him.",
+  "Confucius|Five Key Relationships": "Confucius taught that society depends on five hierarchical relationships: ruler/subject, parent/child, husband/wife, elder/younger sibling, friend/friend. Connection: Confucius defined and codified the Five Key Relationships as the foundation of a harmonious society — each relationship required specific duties and respect.",
+  "Confucius|Filial Piety": "Filial piety means deep respect for parents and ancestors. Connection: Confucius placed filial piety at the heart of his ethical system — the love and respect a child owes a parent was the model for all other social relationships including loyalty to rulers.",
+  "Confucius|Confucianism": "Confucianism is the philosophical and ethical tradition based on the teachings of Confucius. Connection: Confucius is the founder of Confucianism — the system of ethics and social philosophy named after him. His ideas about virtue, hierarchy, and moral self-cultivation became one of China's dominant ideologies.",
+  "Laozi|Dao De Jing": "Laozi is the legendary founder of Daoism (c. 6th century BCE). The Dao De Jing ('The Way and Its Power') is Daoism's foundational text. Connection: Laozi is traditionally credited with writing the Dao De Jing, which outlines the concept of the Dao and the principle of wu wei (non-action).",
+  "Laozi|Dao": "The Dao ('The Way') is the ineffable force that underlies and unifies all things. Connection: Laozi articulated the concept of the Dao. He taught that humans should align themselves with the natural flow of the Dao rather than forcing outcomes through effort.",
+  "Laozi|Wu wei": "Wu wei means 'non-action' — acting in effortless harmony with nature. Connection: Laozi taught wu wei as the primary way to align with the Dao. By not striving or forcing, one flows with the natural order of the universe.",
+  "Laozi|Daoism": "Daoism is the Chinese philosophical tradition centered on the Dao, harmony with nature, and wu wei. Connection: Laozi is the legendary founder of Daoism. His teachings in the Dao De Jing established the core principles of the tradition.",
+  "Dao|Daoism": "The Dao ('The Way') is the central concept of Daoism — the ineffable force underlying all reality. Connection: The Dao is what Daoism is named after and built around. To practice Daoism is to seek alignment with the Dao through wu wei and simplicity.",
+  "Dao De Jing|Daoism": "The Dao De Jing is the foundational scripture of Daoism. Connection: The Dao De Jing defines Daoist philosophy — its teachings on the Dao, wu wei, and natural harmony are the basis of the entire tradition.",
+  "Wu wei|Dao": "Wu wei means 'effortless action' or 'non-action.' The Dao is the natural force that underlies all things. Connection: Wu wei is the practical method of following the Dao. By acting without forcing — flowing with nature rather than against it — one aligns with the Dao.",
+  "Siddhartha Gautama|Four Noble Truths": "Siddhartha Gautama (the Buddha, c. 563–483 BCE) was the founder of Buddhism. The Four Noble Truths are his core teaching: life is suffering; suffering comes from desire; desire can be extinguished; the Eightfold Path leads to that extinction. Connection: The Buddha taught the Four Noble Truths as his first sermon — they are the foundation of all Buddhist teaching.",
+  "Siddhartha Gautama|Nirvana": "Nirvana is the Buddhist concept of liberation — the extinguishing of desire and escape from the cycle of rebirth. Connection: The Buddha's own achievement of Nirvana under the Bodhi tree made Siddhartha 'the Buddha' (the Awakened One). He taught that following the Eightfold Path leads to Nirvana.",
+  "Siddhartha Gautama|Ashoka": "Ashoka (304–232 BCE) was a powerful Indian emperor who converted to Buddhism after witnessing the carnage of his own conquests. Connection: Ashoka became Buddhism's greatest royal patron. He spread the religion across India and beyond. Without Ashoka, Buddhism might have remained a small regional movement.",
+  "Siddhartha Gautama|Four Passing Sights": "The Four Passing Sights — an old man, a sick man, a corpse, and a wandering ascetic — were what the young prince Siddhartha saw outside his palace. Connection: The Four Passing Sights directly caused Siddhartha to become the Buddha. They showed him that suffering was universal, inspiring him to leave his privileged life and seek enlightenment.",
+  "Siddhartha Gautama|Buddhism": "Buddhism is the religion and philosophy founded by Siddhartha Gautama. Connection: Siddhartha Gautama is the Buddha — the founder of Buddhism. His enlightenment and teachings on the Four Noble Truths and Eightfold Path are the basis of the entire tradition.",
+  "Four Passing Sights|Buddhism": "The Four Passing Sights (old age, sickness, death, a wandering ascetic) were what triggered Siddhartha's spiritual quest. Connection: The Four Passing Sights are the origin story of Buddhism — they set Siddhartha on the path to enlightenment and the founding of the religion.",
+  "Ashoka|Dharma": "Dharma in Buddhism refers to the Buddha's teachings and moral order. Ashoka was the Mauryan emperor who converted to Buddhism after his bloody conquests. Connection: After converting, Ashoka governed according to dharma, carving edicts on pillars across his empire instructing people to live morally. He made dharma a state governing principle.",
+  "Karma|Samsara": "Karma is the principle that actions have consequences following the soul across lifetimes. Samsara is the cycle of death and rebirth. Connection: Karma drives samsara — accumulated karma from one's actions determines the conditions of one's next rebirth. Good karma leads to higher rebirth; bad karma to lower. The goal is to escape samsara entirely.",
+  "Moksha|Samsara": "Samsara is the cycle of death, rebirth, and suffering. Moksha is liberation from samsara — the Hindu concept of the soul merging with Brahman. Connection: Moksha is the ultimate goal of Hindu life precisely because it ends samsara. Through fulfilling one's dharma and purifying karma, the soul is released from the cycle.",
+  "Vedas|Brahman": "The Vedas are Hinduism's oldest and most sacred scriptures (c. 1500–500 BCE). Brahman is the universal soul or ultimate reality in Hinduism. Connection: The Vedas are the primary texts describing Brahman. The Upanishads (later Vedic texts) deeply explore the relationship between Brahman and the individual soul (Atman).",
+  "Vedas|Upanishads": "The Vedas are the oldest Hindu sacred texts. The Upanishads are philosophical texts appended to the Vedas (c. 800–200 BCE). Connection: The Upanishads are the concluding philosophical portion of the Vedas — sometimes called 'Vedanta' (end of the Vedas). They develop the concepts of Brahman, Atman, karma, and moksha.",
+  "Brahman|Brahmin": "Brahman is the universal soul — the ultimate reality in Hindu philosophy. Brahmin is the highest varna (caste) — priests and scholars. Connection: The Brahmins take their name from Brahman. As the highest caste, their role is to study and transmit sacred knowledge about Brahman through the Vedas and Upanishads.",
+  "Brahmin|Varna": "Varna is the Hindu caste system dividing society into four classes. Brahmins are the highest varna — priests and scholars. Connection: Brahmins sit at the top of the varna hierarchy, responsible for performing religious rituals and preserving sacred knowledge. Their status reflects the Hindu belief that spiritual knowledge is the highest human activity.",
+  "Kshatriyas|Varna": "Varna is the Hindu four-tier caste system. Kshatriyas are the warrior/ruler class — the second-highest varna. Connection: The Kshatriyas' place in varna reflects their role as protectors of society. Historically, Indian kings and warriors came from this class.",
+  "Vaisyas|Varna": "Varna is the Hindu caste hierarchy. Vaisyas are the third tier — merchants, farmers, and artisans. Connection: Vaisyas form the economic backbone in the varna system — the producers and traders. Below Brahmins and Kshatriyas, they still held more status than Sudras.",
+  "Sudras|Varna": "Varna is the Hindu caste system. Sudras are the lowest of the four varnas — servants and laborers. Connection: Sudras occupied the bottom of the varna hierarchy, expected to serve the higher castes. Below them were the Pariahs (untouchables), considered outside the varna system entirely.",
+  "Pariahs|Varna": "Pariahs (untouchables) were considered outside and below the four-tier varna system entirely. Connection: Pariahs demonstrate the extreme social exclusion that varna could produce. They performed tasks considered ritually impure and were denied basic rights enjoyed by even the lowest varna.",
+  "Dharma|Karma": "Dharma refers to one's moral duty or right conduct according to one's place in the world. Karma is the principle that actions — including fulfillment or neglect of dharma — accumulate consequences across lifetimes. Connection: Fulfilling one's dharma generates good karma; violating it generates bad karma. The two concepts together describe how Hinduism understands moral cause and effect.",
+  "Hinduism|Vedas": "Hinduism is the world's oldest major religion, originating in ancient India. The Vedas are its oldest and most sacred scriptures. Connection: The Vedas are the foundational texts of Hinduism — they contain hymns, rituals, and philosophical insights that define Hindu belief. To study Hinduism is to engage with the Vedas.",
+  "Qin Shi Huangdi|Legalism": "Qin Shi Huangdi (259–210 BCE) was China's first emperor, who unified the Warring States. Legalism holds that people are selfish and must be controlled through strict laws and punishments. Connection: Qin Shi Huangdi governed through Legalism — burning books, standardizing laws, using harsh punishments. His Legalist policies unified China but were so brutal the Qin Dynasty collapsed within 15 years of his death.",
+  "Qin Shi Huangdi|Warring States Period": "The Warring States Period (475–221 BCE) was an era of constant warfare among Chinese kingdoms. Qin Shi Huangdi ended it by conquering all rival states and declaring himself the first emperor. Connection: Qin Shi Huangdi ended the Warring States Period — his military victories unified China and created the first centralized Chinese empire.",
+  "Han Feizi|Legalism": "Han Feizi (280–233 BCE) was the foremost theorist of Legalism. Legalism holds that humans are self-interested and must be governed by strict law. Connection: Han Feizi systematized Legalist philosophy, arguing that a ruler must use law, power, and statecraft to maintain control. His ideas directly influenced Qin Shi Huangdi's brutal but effective governance.",
+  "Han Dynasty|Mandate of Heaven": "The Han Dynasty (206 BCE–220 CE) was one of China's greatest dynasties. The Mandate of Heaven was the Chinese belief that heaven grants rulers the right to rule — but withdraws it if they govern badly. Connection: The Han rulers used the Mandate of Heaven to legitimize their rule after overthrowing the Qin, claiming the Qin had lost heaven's favor through cruelty.",
+  "Han Dynasty|Confucianism": "The Han Dynasty (206 BCE–220 CE) was China's second imperial dynasty. Confucianism is the ethical and social philosophy of Confucius. Connection: The Han emperors adopted Confucianism as the official state ideology, reversing the Qin's Legalist approach. Han officials were trained in Confucian texts, establishing a tradition that shaped Chinese governance for 2,000 years.",
+  "Mandate of Heaven|Warring States Period": "The Mandate of Heaven was the belief that heaven sanctions a ruler's power but withdraws it if they govern badly. The Warring States Period (475–221 BCE) was an era of warfare between Chinese kingdoms. Connection: The Warring States Period was itself an expression of the Mandate of Heaven — each state claimed its rivals had lost heaven's favor. Whoever finally unified China (Qin) could claim the Mandate.",
+  "Caesar Augustus|Paterfamilias": "Caesar Augustus (63 BCE–14 CE) was the first Roman Emperor. Paterfamilias was the Roman legal concept of absolute male authority over a household. Connection: Augustus took the title Pater Patriae ('Father of the Fatherland'), deliberately extending the paterfamilias concept to the entire empire. He cast himself as the authoritative father-figure of Rome.",
+  "Caesar Augustus|Constantine": "Caesar Augustus founded the Roman Empire in 27 BCE. Constantine (272–337 CE) legalized Christianity and moved the capital to Constantinople. Connection: Both emperors fundamentally reshaped Rome. Augustus created the imperial system; Constantine transformed it — his move east created the foundation for the Byzantine Empire that outlasted Rome itself.",
+  "Constantine|1453 CE": "Constantine moved the Roman capital to Constantinople in 330 CE, founding the Eastern Roman (Byzantine) Empire. 1453 CE marks when Constantinople fell to the Ottoman Turks. Connection: Constantine founded Constantinople; 1453 CE saw its fall. The city he built lasted over 1,100 years — 1453 marks the end of the empire he effectively created.",
+  "476 CE|Visigoths": "476 CE is the traditional date for the fall of the Western Roman Empire. The Visigoths sacked Rome in 410 CE under King Alaric. Connection: The Visigoths' 410 sack was a major early sign of Rome's collapse. 476 CE was the final fall — the Visigoths' invasion was a direct cause of the chaos leading to the end.",
+  "Vandals|476 CE": "The Vandals sacked Rome in 455 CE, stripping it of treasure. 476 CE marks the final fall of the Western Roman Empire. Connection: The Vandal sack of 455 CE was one of the final devastating blows. The Western Empire never recovered — the end came just 21 years later.",
+  "Xiongnu|Visigoths": "The Xiongnu (Huns) were Central Asian nomads who invaded Europe under Attila. The Visigoths sacked Rome in 410 CE. Connection: The Xiongnu pushed the Visigoths into Roman territory — the Visigoths fled west ahead of the Huns. The Xiongnu are the hidden cause behind the Visigothic migrations that led to Rome's sack.",
+  "Phalanx|Battle of Cannae": "The phalanx was the standard massed-infantry formation of the Greek world. The Battle of Cannae (216 BCE) was Rome's worst defeat, where Hannibal encircled and destroyed the Roman army. Connection: Cannae exposed the fatal weakness of packed infantry formations. Hannibal's encirclement collapsed the Roman lines because massed soldiers couldn't maneuver — the same flaw inherent in phalanx-style tactics.",
+  "Phalanx|Pyrrhic victory": "The phalanx was the dominant military formation of the ancient world. A Pyrrhic victory is a win so costly it is essentially a defeat. Connection: Both relate to the nature of ancient warfare — the phalanx was powerful but vulnerable, and battles fought with it often came at enormous cost. Pyrrhus's famous victories against Rome demonstrated that tactical success could be strategically ruinous.",
+  "Socrates|Paterfamilias": "Socrates (470–399 BCE) questioned all authority through reason and was executed by Athens. Paterfamilias was the Roman concept of absolute male authority over a household. Connection: They represent opposing authority models. Socrates challenged established power through questions; the paterfamilias held unquestioned legal authority. Greek philosophy valued questioning; Roman family law demanded obedience.",
+  "Muhammad|Qu'ran": "Muhammad (570–632 CE) was the founder and prophet of Islam. The Qu'ran is Islam's holy scripture — the direct word of God as revealed to Muhammad. Connection: Muhammad received the revelations that became the Qu'ran over 23 years. He is the vehicle through which the Qu'ran came to humanity — the text and the prophet are inseparable.",
+  "Muhammad|Hejira": "The Hejira (Hegira) was Muhammad's migration from Mecca to Medina in 622 CE. Connection: The Hejira is one of the most important events in Islamic history — it marks year one of the Islamic calendar. Muhammad's flight to Medina transformed a persecuted religious movement into a political community.",
+  "Muhammad|Mecca": "Mecca is Islam's holiest city and Muhammad's birthplace. Connection: Mecca was where Muhammad began his prophetic mission and received his first revelation. He was eventually driven out (the Hejira) but returned in 630 CE, cleansing the Ka'bah of idols and establishing Mecca as the spiritual center of Islam.",
+  "Ka'bah|Hajj": "The Ka'bah is the cube-shaped structure in Mecca that Muslims consider the house of God. The Hajj is the pilgrimage to Mecca required of every Muslim at least once. Connection: The Ka'bah is the central object of the Hajj — pilgrims circle it seven times as a required ritual. The Ka'bah is the reason Mecca is the destination of the Hajj.",
+  "Umma|Dar-al-Islam": "The Umma is the worldwide community of Muslim believers. Dar-al-Islam ('House of Islam') refers to lands governed under Islamic law. Connection: Both describe the scope of the Muslim community — the Umma is the spiritual community; Dar-al-Islam is the political territory. Together they express Islam's vision of a unified religious-political civilization.",
+  "Hejira|Umma": "The Hejira was Muhammad's migration from Mecca to Medina in 622 CE. The Umma is the Muslim community. Connection: The Hejira created the Umma. In Medina, Muhammad established the first Muslim political community — the original umma. The migration transformed Islam from a persecuted minority into a self-governing society.",
+  "Shia|Sunni": "Sunni and Shia are the two major branches of Islam, split over Muhammad's succession. Sunnis believed the community should choose its leader; Shia believed leadership belonged to Muhammad's family (specifically his cousin Ali). Connection: The Sunni-Shia split is Islam's most significant division. It originated in the succession dispute after Muhammad's death in 632 CE and shapes Islamic politics to this day.",
+  "Ali|Muhammad": "Ali ibn Abi Talib was Muhammad's cousin and son-in-law, and the fourth Caliph. Connection: Ali's relationship to Muhammad is central to the Shia-Sunni split. Shia Muslims believe Ali should have been the first successor (caliph) to Muhammad. His eventual assassination intensified the permanent division within Islam.",
+  "Caliph|Umma": "A caliph is the political and religious leader of the Muslim community — Muhammad's successor. The Umma is the worldwide Muslim community. Connection: The caliph exists to lead the Umma. Disputes over who should be caliph (producing the Sunni-Shia split) show how central the question of leadership was to the unity of the Muslim community.",
+  "Syncretism|Diaspora": "Syncretism is the blending of different religious or cultural traditions. Diaspora refers to a people scattered from their homeland. Connection: Diaspora often produces syncretism — when communities are scattered among other cultures, they tend to absorb and blend local traditions. This pattern appears throughout history with Jewish, Islamic, and Hindu diaspora communities.",
+  "Axial Age|Confucius": "The Axial Age (c. 800–200 BCE) was a period when major philosophical and religious traditions emerged simultaneously. Confucius (551–479 BCE) was a Chinese philosopher. Connection: Confucius lived during the Axial Age — the same era as Socrates, Buddha, and Laozi. The Axial Age theory holds that these thinkers all responded to similar social crises, independently producing the world's enduring philosophical traditions.",
+  "Axial Age|Siddhartha Gautama": "The Axial Age (c. 800–200 BCE) was a transformative era when philosophy and religion flourished worldwide. The Buddha (c. 563–483 BCE) founded Buddhism. Connection: The Buddha was an Axial Age figure — he lived at the same time as Confucius, Laozi, and Socrates. The Axial Age concept explains why major spiritual movements emerged across Asia and the Mediterranean in the same centuries.",
+  "Philip II|Alexander the Great": "Philip II (382–336 BCE) was king of Macedon who unified Greece. Alexander the Great (356–323 BCE) was his son who built an empire stretching to India. Connection: Philip was Alexander's father and architect of his success. Philip built the army, secured Greece, and created the military machine Alexander used to conquer Persia, Egypt, and beyond. Without Philip, there is no Alexander.",
+  "Charlemagne|Franks": "Charlemagne (742–814 CE) was the greatest Frankish king, crowned Emperor of the Romans on Christmas Day 800 CE. The Franks were a Germanic people who settled in modern France. Connection: Charlemagne was king of the Franks — he unified the Frankish kingdom into a vast empire. His coronation as 'Emperor of the Romans' showed how the Franks saw themselves as heirs to Roman civilization.",
+  "Saul/Paul|Jesus of Nazareth": "Paul (born Saul of Tarsus, c. 5–64 CE) was a Jewish zealot who persecuted Christians before his conversion. Jesus of Nazareth was Christianity's founder. Connection: Paul never met Jesus but became Christianity's most important missionary. His letters form much of the New Testament, and he spread Christianity across the Roman Empire. Without Paul, Christianity might have remained a small Jewish sect.",
+  "Battle of Cannae|Pyrrhic victory": "The Battle of Cannae (216 BCE) was Rome's worst defeat — Hannibal encircled and destroyed ~70,000 Romans. A Pyrrhic victory is a win so costly it becomes a defeat. Connection: Cannae and Pyrrhic victory are mirror images. Hannibal won Cannae brilliantly but ultimately lost the war — his tactical masterpiece came at a strategic cost Rome was willing to absorb and Carthage was not.",
+  "Diaspora|Islam": "Diaspora refers to a people scattered from their homeland. Islam is the religion founded by Muhammad in the 7th century CE. Connection: The spread of Islam created major diaspora communities. As Muslim merchants, scholars, and armies spread across Asia, Africa, and Europe, they formed communities away from the Arabian heartland — blending Islamic practice with local cultures (syncretism).",
+  "Hegira|Hejira": "The Hejira and Hegira are two spellings of the same event — Muhammad's migration from Mecca to Medina in 622 CE. Connection: Both terms refer to the same pivotal moment in Islamic history. The Hejira/Hegira marks year one of the Islamic calendar and the founding moment of the Muslim political community (umma).",
+  "Mecca|Ka'bah": "Mecca is Islam's holiest city. The Ka'bah is the cube-shaped shrine within Mecca considered the house of God. Connection: The Ka'bah is what makes Mecca sacred — it is the focal point of Muslim prayer (Muslims face toward the Ka'bah wherever they pray) and the destination of the Hajj pilgrimage.",
+  "Medina|Umma": "Medina was the city to which Muhammad fled during the Hejira (622 CE) and where he built the first Muslim political community. The Umma is the Muslim community. Connection: Medina was where the Umma was founded. Muhammad established the first umma in Medina — creating Islam as a political and social force, not just a religion.",
+  "Vikings|Erik the Red": "The Vikings were Scandinavian seafarers and raiders active c. 793–1100 CE. Erik the Red was the Norse explorer who founded the first European settlement in Greenland around 985 CE. Connection: Erik the Red was a Viking. He exemplifies Viking exploration — exiled for murder, he sailed west and established Greenland, opening the path to North America.",
+  "Erik the Red|Bjarni Herjolffson": "Erik the Red founded the Norse settlement in Greenland. Bjarni Herjolffson was the Norse sailor who, blown off course trying to reach Greenland, became the first European to sight North America. Connection: Bjarni was sailing to find Erik's settlement in Greenland when he was blown off course and glimpsed North America. His report inspired Leif Erikson (Erik's son) to explore westward.",
+  "Shang Yang|Legalism": "Shang Yang (390–338 BCE) was a statesman in the Qin state who enacted radical Legalist reforms. Legalism holds that people must be governed through strict laws and punishments. Connection: Shang Yang was Legalism's first major practitioner. His reforms transformed Qin into the most powerful Chinese state — laying the foundation for Qin Shi Huangdi's eventual unification of China.",
+  "Shang Yang|Qin Shi Huangdi": "Shang Yang was a Qin statesman who implemented Legalist reforms in the 4th century BCE. Qin Shi Huangdi was China's first emperor. Connection: Shang Yang's reforms made the Qin state strong enough that, generations later, Qin Shi Huangdi could conquer all rival states. Qin Shi Huangdi built on foundations Shang Yang laid.",
+  "Sanskrit|Vedas": "Sanskrit is the ancient Indo-European language of India, used in sacred Hindu texts. The Vedas are Hinduism's oldest scriptures. Connection: The Vedas were composed and transmitted in Sanskrit. Sanskrit is the sacred language of Hindu ritual — its precise pronunciation was considered essential to the efficacy of Vedic ceremonies.",
+  "Sanskrit|Hinduism": "Sanskrit is the classical language of ancient India. Hinduism is the world's oldest major religion. Connection: Sanskrit is the sacred language of Hinduism. The Vedas, Upanishads, Mahabharata, and Ramayana were all composed in Sanskrit. Knowledge of Sanskrit was the mark of a Brahmin scholar.",
+  "Jesus of Nazareth|Saul/Paul": "Jesus of Nazareth was the founder of Christianity, crucified c. 30 CE. Saul/Paul was a Jewish persecutor of Christians who converted after a vision of the risen Jesus. Connection: Paul never met the living Jesus but became the most important figure in spreading his message. Paul's missionary journeys and letters (much of the New Testament) carried Christianity throughout the Roman Empire.",
+  "Jihad|Islam": "Jihad in Arabic means 'struggle' or 'striving.' In Islam it refers to both the internal spiritual struggle against sin and, in some contexts, external holy war. Connection: Jihad is a core Islamic concept. The greater jihad is the personal struggle to live according to God's will; the lesser jihad refers to armed defense of the Muslim community. The concept was used to motivate early Islamic expansion.",
+  "Dar-al-Islam|Caliph": "Dar-al-Islam ('House of Islam') refers to lands governed under Islamic law. A caliph is the political and religious leader of the Muslim world. Connection: The caliph is responsible for governing and expanding the Dar-al-Islam. As Muhammad's successor, the caliph's duty is to maintain Islamic law across Muslim territory and spread it further.",
+  "Constantine|Vandals": "Constantine moved the Roman capital east to Constantinople in 330 CE. The Vandals sacked Rome in 455 CE. Connection: Constantine's shift east weakened the Western Empire's defenses and resources. This contributed to the instability that allowed the Vandals to cross from North Africa and sack the largely undefended city of Rome.",
+  "Xiongnu|476 CE": "The Xiongnu (Huns) were Central Asian nomads who invaded Europe under Attila in the 5th century CE. 476 CE marks the fall of the Western Roman Empire. Connection: The Xiongnu were a major cause of 476 CE. Their westward migrations pushed Germanic tribes — Visigoths, Vandals, Ostrogoths — into Roman territory, creating the chaos that ultimately destroyed the Western Empire.",
+  "Ostrogoths|476 CE": "The Ostrogoths were a Germanic people who established a kingdom in Italy. 476 CE marks the fall of the Western Roman Empire. Connection: The Ostrogoths conquered Italy in 493 CE, just 17 years after 476 CE. Their king Theodoric governed using Roman administration — showing that 476 CE ended Roman emperors, but Roman civilization continued under Germanic management.",
+  "Franks|Charlemagne": "The Franks were a Germanic people who settled in modern France. Charlemagne was the greatest Frankish king, crowned Emperor of the Romans on Christmas 800 CE. Connection: Charlemagne was king of the Franks. His empire united much of Western Europe and attempted to revive the Roman Empire in the West — under Frankish Christian kingship.",
+  "Caesar Augustus|476 CE": "Caesar Augustus founded the Roman Empire in 27 BCE. 476 CE marks the fall of the Western Roman Empire. Connection: Augustus created the imperial system; 476 CE ended it. The empire Augustus founded lasted, in the West, for about 500 years. His vision of eternal Rome proved mortal — though the Eastern Empire he indirectly founded lasted another 1,000 years.",
+};
+
+function getModel(a, b) {
+  return MODEL_ANSWERS[a+"|"+b] || MODEL_ANSWERS[b+"|"+a] ||
+    "Identify each term (who/what, when, where, significance) then explain how they connect — through shared themes of power, religion, cultural influence, or historical causation. Consider: do these terms share a time period? A civilization? A cause-and-effect relationship?";
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+// Build a round: take 50 random terms, split into 5 top boxes and 5 bot boxes of 5 each
+function buildRound() {
+  const pool = shuffle(ALL_TERMS).slice(0, 50);
+  const top = [], bot = [];
+  for (let i=0;i<5;i++) top.push(pool.slice(i*5, i*5+5));
+  for (let i=0;i<5;i++) bot.push(pool.slice(25+i*5, 25+i*5+5));
+  return { top, bot };
+}
+
+const TOTAL_ROUNDS = 3;
+let rounds = [];
+for (let i=0;i<TOTAL_ROUNDS;i++) rounds.push(buildRound());
+
+let roundIdx = 0;
+let totalScore = 0;
+// per-round state
+let usedTop = [], usedBot = [], connsDone = 0;
+let selTop = null, selBot = null;
+let submitted = false, loading = false;
+
+function initRound() { usedTop=[]; usedBot=[]; connsDone=0; selTop=null; selBot=null; submitted=false; loading=false; }
+
+function render() {
+  const app = document.getElementById('app');
+  if (roundIdx >= TOTAL_ROUNDS) {
+    app.innerHTML = '<div class="score-card">' +
+      '<div class="score-big">' + totalScore + '/' + (TOTAL_ROUNDS*5) + '</div>' +
+      '<div class="score-sub">connections completed</div>' +
+      '<div style="margin-top:2rem;display:flex;gap:10px;justify-content:center">' +
+      '<button class="btn primary" onclick="restart()">New game</button>' +
+      '</div></div>';
+    return;
+  }
+  initRound();
+  renderRound();
+}
+
+function renderRound() {
+  const app = document.getElementById('app');
+  const round = rounds[roundIdx];
+  const rdots = Array.from({length:TOTAL_ROUNDS},(_,i)=>'<div class="dot'+(i<roundIdx?' done':i===roundIdx?' current':'')+'"></div>').join('');
+  const cdots = Array.from({length:5},(_,i)=>'<div class="cdot'+(i<connsDone?' done':'')+'"></div>').join('');
+
+  app.innerHTML =
+    '<div class="progress-dots">'+rdots+'</div>'+
+    '<div class="round-info">Round '+(roundIdx+1)+' of '+TOTAL_ROUNDS+'&nbsp;&nbsp;·&nbsp;&nbsp;Connections: <span id="conn-count">'+connsDone+'</span>/5&nbsp;&nbsp;·&nbsp;&nbsp;Score: <span id="score-disp">'+totalScore+'</span></div>'+
+    '<div class="conn-dots" id="conn-dots">'+cdots+'</div>'+
+    '<div class="section-label">Row A — pick one term from any box</div>'+
+    '<div class="boxes-grid" id="top-grid">'+renderBoxes(round.top,'top')+'</div>'+
+    '<div class="divider">↕ connect one from above with one from below</div>'+
+    '<div class="section-label">Row B — pick one term from any box</div>'+
+    '<div class="boxes-grid" id="bot-grid">'+renderBoxes(round.bot,'bot')+'</div>'+
+    '<div class="selection-bar" id="sel-bar"><span class="sel-hint">Select one term from each row</span></div>'+
+    '<div id="write-area"></div>'+
+    '<div id="feedback"></div>';
+}
+
+function renderBoxes(termArrays, side) {
+  return termArrays.map(function(terms, bi) {
+    return '<div class="box '+side+'-box">'+
+      '<div class="box-title">Box '+(bi+1)+'</div>'+
+      terms.map(function(t) {
+        const used = (side==='top'?usedTop:usedBot).indexOf(t)>-1;
+        return '<button class="term-btn'+(used?' used':'')+(selTop===t&&side==='top'?' selected-top':'')+(selBot===t&&side==='bot'?' selected-bot':'')+'" '+
+          (used?'disabled':'')+
+          ' onclick="pick(\''+side+'\',\''+t.replace(/'/g,"\\'")+'\')">'+(used?'<s>'+t+'</s>':t)+'</button>';
+      }).join('')+
+      '</div>';
+  }).join('');
+}
+
+function pick(side, term) {
+  if (submitted) return;
+  const round = rounds[roundIdx];
+  if (side==='top') { selTop=term; }
+  else { selBot=term; }
+  document.getElementById('top-grid').innerHTML = renderBoxes(round.top,'top');
+  document.getElementById('bot-grid').innerHTML = renderBoxes(round.bot,'bot');
+  updateSelBar();
+}
+
+function updateSelBar() {
+  const bar = document.getElementById('sel-bar');
+  const wa = document.getElementById('write-area');
+  if (selTop && selBot) {
+    bar.innerHTML='<span class="sel-pill top">'+selTop+'</span><span class="sel-connector">↔</span><span class="sel-pill bot">'+selBot+'</span>';
+    wa.innerHTML='<div class="write-label">Your identification &amp; connection</div>'+
+      '<textarea id="answer" placeholder="Identify both terms (who/what, when, where, significance) and explain the connection between them..."></textarea>'+
+      '<div class="btn-row">'+
+      '<button class="btn primary" id="subBtn" onclick="doSubmit()">Submit answer</button>'+
+      '<button class="btn" onclick="clearSel()">Clear</button>'+
+      '</div>';
+  } else if (selTop) {
+    bar.innerHTML='<span class="sel-pill top">'+selTop+'</span><span class="sel-connector">↔</span><span class="sel-hint">now pick from Row B</span>';
+    wa.innerHTML='';
+  } else if (selBot) {
+    bar.innerHTML='<span class="sel-hint">pick from Row A</span><span class="sel-connector">↔</span><span class="sel-pill bot">'+selBot+'</span>';
+    wa.innerHTML='';
+  } else {
+    bar.innerHTML='<span class="sel-hint">Select one term from each row</span>';
+    wa.innerHTML='';
+  }
+}
+
+function clearSel() {
+  selTop=null; selBot=null;
+  const round=rounds[roundIdx];
+  document.getElementById('top-grid').innerHTML=renderBoxes(round.top,'top');
+  document.getElementById('bot-grid').innerHTML=renderBoxes(round.bot,'bot');
+  updateSelBar();
+  document.getElementById('feedback').innerHTML='';
+}
+
+function doSubmit() {
+  if (!selTop||!selBot||submitted) return;
+  const ans = document.getElementById('answer').value.trim();
+  if (!ans) { alert('Please write your answer first.'); return; }
+  submitted=true;
+  document.getElementById('subBtn').disabled=true;
+  document.getElementById('subBtn').textContent='Saved';
+
+  usedTop.push(selTop); usedBot.push(selBot);
+  connsDone++;
+  totalScore++;
+
+  const model=getModel(selTop,selBot);
+  document.getElementById('feedback').innerHTML=
+    '<div class="feedback-box submitted">'+
+    '<strong style="font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;display:block;margin-bottom:4px;">Submitted</strong>'+
+    'Your answer has been recorded. Compare it to the model answer below.'+
+    '<div class="model-ans"><strong>Model answer</strong>'+model+'</div>'+
+    '</div>'+
+    '<div class="btn-row" style="margin-top:0.75rem">'+
+    (connsDone<5 ?
+      '<button class="btn primary" onclick="nextConn()">Next connection →</button>' :
+      '<button class="btn primary" onclick="nextRound()">'+(roundIdx+1<TOTAL_ROUNDS?'Next round →':'See final score →')+'</button>'
+    )+
+    '</div>';
+
+  // update dots and count
+  document.getElementById('conn-count').textContent=connsDone;
+  document.getElementById('score-disp').textContent=totalScore;
+  document.getElementById('conn-dots').innerHTML=Array.from({length:5},(_,i)=>'<div class="cdot'+(i<connsDone?' done':'')+'"></div>').join('');
+  document.getElementById('top-grid').innerHTML=renderBoxes(rounds[roundIdx].top,'top');
+  document.getElementById('bot-grid').innerHTML=renderBoxes(rounds[roundIdx].bot,'bot');
+  document.getElementById('write-area').innerHTML='';
+  document.getElementById('sel-bar').innerHTML='<span class="sel-pill top">'+selTop+'</span><span class="sel-connector">↔</span><span class="sel-pill bot">'+selBot+'</span>';
+}
+
+function nextConn() {
+  selTop=null; selBot=null; submitted=false;
+  document.getElementById('feedback').innerHTML='';
+  document.getElementById('top-grid').innerHTML=renderBoxes(rounds[roundIdx].top,'top');
+  document.getElementById('bot-grid').innerHTML=renderBoxes(rounds[roundIdx].bot,'bot');
+  document.getElementById('sel-bar').innerHTML='<span class="sel-hint">Select one term from each row</span>';
+  document.getElementById('write-area').innerHTML='';
+}
+
+function nextRound() { roundIdx++; render(); }
+function restart() { rounds=[]; for(let i=0;i<TOTAL_ROUNDS;i++)rounds.push(buildRound()); roundIdx=0; totalScore=0; render(); }
+
+render();
+</script>
+</body>
+</html>
